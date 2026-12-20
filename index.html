@@ -11,7 +11,6 @@
       --green: #38f29d;
       --cyan: #57c7ff;
       --red: #ff3b5c;
-      --amber: #f2c14e;
       --paper: #f4efe2;
       --ink: #171c22;
     }
@@ -42,21 +41,6 @@
         transparent 3px
       );
       z-index: 5;
-    }
-    .topbar {
-      position: fixed;
-      top: 12px;
-      right: 12px;
-      z-index: 60;
-    }
-    .topbar button {
-      background: rgba(11,19,27,0.9);
-      color: var(--green);
-      border: 1px solid rgba(56,242,157,0.45);
-      padding: 8px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
     }
     .stage {
       width: 100%;
@@ -174,6 +158,28 @@
       color: var(--cyan);
       border: 1px solid rgba(87,199,255,0.5);
     }
+    .pass-box {
+      margin-top: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .pass-input {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid rgba(56,242,157,0.45);
+      background: #030609;
+      color: #fff;
+      font-family: inherit;
+      font-size: 13px;
+    }
+    .pass-error {
+      color: var(--red);
+      font-size: 12px;
+      min-height: 16px;
+      text-align: left;
+    }
     .dossier {
       width: 100%;
       background: var(--paper);
@@ -228,62 +234,13 @@
       gap: 14px;
     }
     #blackScreen.show { display: flex; }
-    #linksModal {
-      position: fixed;
-      inset: 0;
-      background: rgba(2,6,10,0.88);
-      z-index: 140;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 18px;
-    }
-    #linksModal.show { display: flex; }
-    .modal-box {
-      width: 100%;
-      max-width: 420px;
-      background: var(--panel);
-      border: 1px solid rgba(56,242,157,0.35);
-      border-radius: 12px;
-      padding: 18px;
-      font-size: 13px;
-    }
-    .link-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 9px 0;
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      gap: 10px;
-    }
-    .link-row button {
-      background: var(--green);
-      color: #05110b;
-      border: none;
-      padding: 5px 10px;
-      border-radius: 6px;
-      font-weight: 700;
-      cursor: pointer;
-    }
   </style>
 </head>
 <body>
-  <div class="topbar"><button onclick="openLinks()">ENLACES</button></div>
-
   <div id="blackScreen">
     <p style="font-size:18px; letter-spacing:1.5px;">INSERTAR PANTALLA EN NEGRO</p>
     <p style="font-size:13px; color:#b5b5b5;">(todas las buenas películas empiezan con una pantalla en negro)</p>
     <button class="btn" style="margin-top:16px;" onclick="closeBlackScreen()">DESCLASIFICAR</button>
-  </div>
-
-  <div id="linksModal" onclick="if(event.target===this) closeLinks()">
-    <div class="modal-box">
-      <h3 style="margin-bottom:10px; color:var(--green);">LINKS POR PADRINO</h3>
-      <div id="linksList"></div>
-      <div style="text-align:right; margin-top:14px;">
-        <button class="btn secondary" style="padding:7px 14px;" onclick="closeLinks()">CERRAR</button>
-      </div>
-    </div>
   </div>
 
   <main class="stage">
@@ -300,7 +257,7 @@
         <div class="meta-grid">
           <div class="meta-cell"><span>ORIGEN</span>Libertador San Martín, ER</div>
           <div class="meta-cell"><span>NIVEL</span>Círculo de Confianza</div>
-          <div class="meta-cell" id="roleCell"><span>ROL ASIGNADO</span>Padrino / Testigo</div>
+          <div class="meta-cell" id="roleCell"><span>ROL ASIGNADO</span>Padrino</div>
           <div class="meta-cell"><span>ESTADO</span>Encriptado</div>
         </div>
       </div>
@@ -330,11 +287,22 @@
           No es un mensaje cualquiera. Este expediente está reservado para las personas de mayor confianza en el altar.
         </p>
         <div class="meta-grid">
-          <div class="meta-cell"><span>PROTOCOLO</span><span id="protocolLabel" style="color:#d9f5e6; font-size:12px;">Boda</span></div>
+          <div class="meta-cell"><span>PROTOCOLO</span><span id="protocolLabel" style="color:#d9f5e6; font-size:12px;">Ceremonia religiosa</span></div>
           <div class="meta-cell"><span>FIRMA</span>Verificada</div>
         </div>
+        <div class="pass-box">
+          <input
+            id="passInput"
+            class="pass-input"
+            type="password"
+            autocomplete="off"
+            placeholder="Código de agente (minúsculas)"
+            onkeydown="if(event.key==='Enter') unlockExpediente()"
+          />
+          <div id="passError" class="pass-error"></div>
+        </div>
       </div>
-      <button class="btn" onclick="openLetter()">ABRIR EXPEDIENTE</button>
+      <button class="btn" onclick="unlockExpediente()">VALIDAR Y ABRIR EXPEDIENTE</button>
     </section>
 
     <section class="scene" id="scene-3">
@@ -354,6 +322,7 @@
   <script>
     const LETTERS = {
       golosin: {
+        pass: "golosin",
         to: "Golosin:",
         role: "Padrino / Testigo del Estado",
         protocol: "Ceremonia religiosa y civil",
@@ -362,6 +331,7 @@
         sign: "Coshencin"
       },
       negrito: {
+        pass: "negrito",
         to: "Negrito:",
         role: "Padrino",
         protocol: "Ceremonia religiosa",
@@ -370,6 +340,7 @@
         sign: "Coshencin"
       },
       ajbx: {
+        pass: "ajbx",
         to: "AJBX:",
         role: "Padrino",
         protocol: "Ceremonia religiosa",
@@ -379,6 +350,7 @@
         sign: "Riverito"
       },
       juank: {
+        pass: "juank",
         to: "Juan K:",
         role: "Padrino",
         protocol: "Ceremonia religiosa",
@@ -386,8 +358,9 @@
         body: `Hermano, que decirte. Te conozco hace muchos años. Por motivos de la vida, siempre estuvimos juntos, pero talvez nunca fuimos cercanos.\n\nTuvimos nuestros problemas personales, pero gracias a Dios seguimos en contacto a pesar de todo. Me puso muy feliz el hecho de que estos últimos años nos acercaramos más.\n\nValoro mucho tu amistad, me preocupo por vos y quiero que sepas que estoy para lo que necesites.\n\nTe quiero mucho bro y confio en vos, quiero que me acompañes como padrino en uno de mis momentos más importantes.`,
         sign: "Broshen"
       },
-      lancho: {
-        to: "Lancho:",
+      iancho: {
+        pass: "iancho",
+        to: "Iancho:",
         role: "Padrino",
         protocol: "Ceremonia religiosa",
         clearanceDesc: "Expediente reservado para el círculo de mayor confianza: acompañamiento en la ceremonia religiosa como padrino.",
@@ -438,30 +411,28 @@
       if (idx === 1) runHackAnim();
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
+
+    function unlockExpediente() {
+      const input = document.getElementById("passInput");
+      const err = document.getElementById("passError");
+      const typed = (input.value || "").trim().toLowerCase();
+
+      if (typed !== current.pass) {
+        err.textContent = "Clave incorrecta. Verificá tu código de agente.";
+        return;
+      }
+      err.textContent = "";
+      openLetter();
+    }
+
     function openLetter() {
       if (current.blackIntro) document.getElementById("blackScreen").classList.add("show");
       else goScene(3);
     }
+
     function closeBlackScreen() {
       document.getElementById("blackScreen").classList.remove("show");
       goScene(3);
-    }
-    function openLinks() {
-      const list = document.getElementById("linksList");
-      const base = window.location.origin + window.location.pathname;
-      list.innerHTML = "";
-      Object.keys(LETTERS).forEach(k => {
-        const url = `${base}?para=${k}`;
-        const row = document.createElement("div");
-        row.className = "link-row";
-        row.innerHTML = `<span>${LETTERS[k].to.replace(":", "")}</span>
-          <button onclick="navigator.clipboard.writeText('${url}'); this.textContent='COPIADO'">COPIAR</button>`;
-        list.appendChild(row);
-      });
-      document.getElementById("linksModal").classList.add("show");
-    }
-    function closeLinks() {
-      document.getElementById("linksModal").classList.remove("show");
     }
   </script>
 </body>
