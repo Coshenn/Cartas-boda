@@ -370,18 +370,27 @@
     };
 
     const params = new URLSearchParams(window.location.search);
-    const key = (params.get("para") || "golosin").toLowerCase();
-    const current = LETTERS[key] || LETTERS.golosin;
-    const targetName = current.to.replace(":", "").toUpperCase();
+const hashKey = window.location.hash.replace(/^#/, "").trim().toLowerCase();
+const paramKey = (params.get("para") || "").trim().toLowerCase();
+const key = paramKey || hashKey;
+const current = LETTERS[key];
 
-    document.getElementById("heroTitle").textContent = `EXPEDIENTE // ${targetName}`;
-    document.getElementById("roleCell").innerHTML = `<span>ROL ASIGNADO</span>${current.role}`;
-    document.getElementById("clearanceTitle").textContent = `ACCESO CONCEDIDO: ${current.role.toUpperCase()}`;
-    document.getElementById("clearanceDesc").textContent = current.clearanceDesc;
-    document.getElementById("protocolLabel").textContent = current.protocol;
-    document.getElementById("letterTo").textContent = current.to;
-    document.getElementById("letterBody").textContent = current.body;
-    document.getElementById("letterSign").textContent = current.sign;
+if (!current) {
+  document.getElementById("heroTitle").textContent = "EXPEDIENTE NO ENCONTRADO";
+  document.getElementById("roleCell").innerHTML = "<span>ERROR</span>Código inválido";
+  const startBtn = document.getElementById("startBtn");
+  if (startBtn) startBtn.style.display = "none";
+} else {
+  const targetName = current.to.replace(":", "").toUpperCase();
+  document.getElementById("heroTitle").textContent = `EXPEDIENTE // ${targetName}`;
+  document.getElementById("roleCell").innerHTML = `<span>ROL ASIGNADO</span>${current.role}`;
+  document.getElementById("clearanceTitle").textContent = `ACCESO CONCEDIDO: ${current.role.toUpperCase()}`;
+  document.getElementById("clearanceDesc").textContent = current.clearanceDesc;
+  document.getElementById("protocolLabel").textContent = current.protocol;
+  document.getElementById("letterTo").textContent = current.to;
+  document.getElementById("letterBody").textContent = current.body;
+  document.getElementById("letterSign").textContent = current.sign;
+}
 
     function runHackAnim() {
       const log = document.getElementById("hackLog");
