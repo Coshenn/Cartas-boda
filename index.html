@@ -377,7 +377,7 @@ const current = LETTERS[key];
 
 if (!current) {
   document.getElementById("heroTitle").textContent = "EXPEDIENTE NO ENCONTRADO";
-  document.getElementById("roleCell").innerHTML = "<span>ERROR</span>Código inválido";
+  document.getElementById("roleCell").innerHTML = `<span>ERROR</span>Leído: "${key || "vacío"}"`;
   const startBtn = document.getElementById("startBtn");
   if (startBtn) startBtn.style.display = "none";
 } else {
