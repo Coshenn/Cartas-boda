@@ -372,7 +372,8 @@
     const params = new URLSearchParams(window.location.search);
 const hashKey = window.location.hash.replace(/^#/, "").trim().toLowerCase();
 const paramKey = (params.get("para") || "").trim().toLowerCase();
-const key = paramKey || hashKey;
+const raw = (paramKey || hashKey).split("]")[0].split("(")[0].trim().toLowerCase();
+const key = raw.match(/^[a-z0-9]+/) ? raw.match(/^[a-z0-9]+/)[0] : "";
 const current = LETTERS[key];
 
 if (!current) {
