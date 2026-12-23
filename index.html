@@ -393,6 +393,8 @@ if (!current) {
 }
 
     function runHackAnim() {
+        if (!current) return;
+  const targetName = current.to.replace(":", "").toUpperCase();
       const log = document.getElementById("hackLog");
       const bar = document.getElementById("hackBar");
       bar.style.width = "0%";
